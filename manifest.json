@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "抖音爆款库采集",
+  "version": "1.0.0",
+  "description": "按关键词搜索或按对标账号，每日定时采集抖音爆款作品，自动同步到飞书多维表格",
+  "permissions": [
+    "alarms",
+    "storage",
+    "scripting",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://creator.douyin.com/*",
+    "https://www.douyin.com/*",
+    "https://open.feishu.cn/*"
+  ],
+  "optional_host_permissions": [
+    "http://127.0.0.1:8765/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "抖音爆款库采集"
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://creator.douyin.com/creator-micro/creator-count/arithmetic-index/videosearch*"
+      ],
+      "js": [
+        "interceptor.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ]
+}

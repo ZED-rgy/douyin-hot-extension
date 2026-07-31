@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --ink: #16171a;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --soft: #f7f8fa;
+      --blue: #0b6bcb;
+      --cyan: #00b8d9;
+      --red: #f43f5e;
+      --green: #169b62;
+      --amber: #b7791f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 440px;
+      max-height: 620px;
+      overflow-y: auto;
+      font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+      font-size: 13px;
+      color: var(--ink);
+      background: #ffffff;
+    }
+    .shell { padding: 14px; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 { font-size: 18px; font-weight: 750; letter-spacing: 0; }
+    .sub { margin-top: 2px; color: var(--muted); font-size: 12px; }
+    .pill {
+      flex: 0 0 auto;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      border: 1px solid var(--line);
+    }
+    .pill.ok { color: var(--green); background: #eefaf4; border-color: #b7ebd0; }
+    .pill.warn { color: var(--amber); background: #fff8e6; border-color: #f4d48c; }
+    .pill.bad { color: #c81e4a; background: #fff1f3; border-color: #fecdd8; }
+
+    .section { padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .section:last-child { border-bottom: 0; padding-bottom: 0; }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .section-title { font-weight: 700; font-size: 13px; }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.45; }
+
+    .status {
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      border-radius: 8px;
+    }
+    .status.running { background: #fff8e6; border-color: #f4d48c; }
+    .status.done { background: #eefaf4; border-color: #b7ebd0; }
+    .status.error { background: #fff1f3; border-color: #fecdd8; }
+    .status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 650;
+      line-height: 1.4;
+    }
+    .status-meta { margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .progress-track {
+      height: 6px;
+      margin-top: 9px;
+      border-radius: 999px;
+      background: #e9edf2;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--blue), var(--red));
+      transition: width .2s ease;
+    }
+
+    .health-list { display: grid; gap: 6px; }
+    .health-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .health-row.ok { color: var(--green); }
+    .health-row.warn { color: var(--amber); }
+    .health-row.bad { color: #c81e4a; }
+    .dot {
+      width: 8px;
+      height: 8px;
+      margin-top: 5px;
+      border-radius: 999px;
+      background: currentColor;
+      flex: 0 0 auto;
+    }
+
+    .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .toggle-card {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 650;
+    }
+    .toggle-card input { accent-color: var(--blue); }
+    .toggle-card:has(input:checked) { border-color: #91caff; background: #eef6ff; color: #0b5cad; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-weight: 650;
+      font-size: 12px;
+    }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid #cfd7e2;
+      border-radius: 7px;
+      padding: 8px 9px;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+    }
+    textarea {
+      min-height: 72px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(11, 107, 203, .13);
+    }
+    .inline-check {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .inline-check input { width: auto; accent-color: var(--blue); }
+
+    .account-list { display: grid; gap: 8px; }
+    .account-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 30px;
+      gap: 7px;
+      align-items: center;
+    }
+    .icon-btn {
+      width: 30px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .icon-btn:hover { color: #c81e4a; border-color: #fecdd8; background: #fff1f3; }
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      cursor: pointer;
+      font: inherit;
+      font-weight: 650;
+    }
+
+    .actions {
+      position: sticky;
+      bottom: 0;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.15fr 1.15fr .9fr;
+      gap: 8px;
+      padding-top: 12px;
+      background: linear-gradient(to bottom, rgba(255,255,255,.82), #fff 35%);
+    }
+    button {
+      min-height: 36px;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+    }
+    .primary { background: var(--blue); color: #fff; }
+    .primary:hover { background: #0859ad; }
+    .secondary { background: #111827; color: #fff; }
+    .secondary:hover { background: #272f3f; }
+    .ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+    .ghost:hover { background: var(--soft); }
+    .danger { background: var(--red); color: #fff; display: none; }
+    button:disabled { opacity: .55; cursor: default; }
+    .message {
+      min-height: 18px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .message.ok { color: var(--green); }
+    .message.bad { color: #c81e4a; }
+    details summary {
+      cursor: pointer;
+      color: var(--blue);
+      font-weight: 700;
+      margin-bottom: 9px;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div>
+        <h1>抖音爆款采集</h1>
+        <div class="sub">日常采集、写入飞书、定时任务都在这里完成</div>
+      </div>
+      <div class="pill" id="readyPill">检查中</div>
+    </div>
+
+    <div class="section">
+      <div class="status" id="statusBox">
+        <div class="status-line">
+          <span id="statusMsg">加载中...</span>
+          <span id="statusCount"></span>
+        </div>
+        <div class="status-meta" id="statusMeta"></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">配置检查</div>
+        <button class="link-btn" id="testBtn" type="button">测试飞书连接</button>
+      </div>
+      <div class="health-list" id="healthList"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">采集模式</div>
+        <label class="inline-check"><input type="checkbox" id="onlyNew"> 只采新视频</label>
+      </div>
+      <div class="mode-grid">
+        <label class="toggle-card"><input type="checkbox" id="kwEnabled"> 关键词</label>
+        <label class="toggle-card"><input type="checkbox" id="accEnabled"> 对标账号</label>
+        <label class="toggle-card"><input type="checkbox" id="srchEnabled"> 主站搜索</label>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="grid">
+        <div class="field">
+          <label for="track">赛道标签</label>
+          <input id="track" type="text" placeholder="如：四六级">
+        </div>
+        <div class="field">
+          <label for="scheduleHour">每天几点采集</label>
+          <input id="scheduleHour" type="number" min="0" max="23">
+        </div>
+        <div class="field">
+          <label for="limitCount">单词/账号采集数</label>
+          <input id="limitCount" type="number" min="1" max="50">
+        </div>
+        <div class="field">
+          <label for="sortBy">主站排序</label>
+          <select id="sortBy">
+            <option value="hottest">热门优先</option>
+            <option value="latest">最新发布</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="keywords">关键词 <span class="hint">每行一个</span></label>
+        <textarea id="keywords" placeholder="四六级备考&#10;英语四级&#10;英语六级"></textarea>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">对标账号</div>
+        <button class="link-btn" id="addAccountBtn" type="button">添加账号</button>
+      </div>
+      <div class="account-list" id="accountList"></div>
+      <div class="hint" style="margin-top:8px">第二列可粘贴抖音主页链接，保存时会自动提取 user 后面的 sec_uid。</div>
+    </div>
+
+    <details class="section" open>
+      <summary>飞书写入目标</summary>
+      <div class="grid">
+        <div class="field">
+          <label for="appId">App ID</label>
+          <input id="appId" type="text">
+        </div>
+        <div class="field">
+          <label for="appSecret">App Secret</label>
+          <input id="appSecret" type="password" placeholder="填写凭证，或在高级设置启用本地管理台">
+        </div>
+        <div class="field">
+          <label for="baseToken">Base Token</label>
+          <input id="baseToken" type="text" placeholder="多维表格 URL 中的 token">
+        </div>
+        <div class="field">
+          <label for="tableId">Table ID</label>
+          <input id="tableId" type="text" placeholder="tbl...">
+        </div>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button class="primary" id="saveRunBtn" type="button">保存并采集</button>
+      <button class="secondary" id="saveBtn" type="button">保存配置</button>
+      <button class="ghost" id="optBtn" type="button">高级</button>
+      <button class="danger" id="stopBtn" type="button">停止采集</button>
+    </div>
+    <div class="message" id="message"></div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

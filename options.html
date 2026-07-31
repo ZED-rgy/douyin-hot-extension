@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <title>抖音爆款库采集 - 高级设置</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      max-width: 680px;
+      margin: 30px auto;
+      font-family: -apple-system, sans-serif;
+      font-size: 14px;
+      padding: 0 24px 60px;
+      color: #222;
+    }
+    h2 { font-size: 18px; margin-bottom: 20px; }
+
+    /* 分区标题 */
+    .section { margin-bottom: 28px; }
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    /* 模式开关标题行 */
+    .mode-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .mode-header label { font-weight: 600; font-size: 14px; cursor: pointer; }
+    input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
+
+    /* 子内容（可折叠）*/
+    .mode-body { padding-left: 26px; }
+    .mode-body.hidden { display: none; }
+
+    /* 字段 */
+    .field { margin-bottom: 12px; }
+    .field > label { display: block; font-weight: 500; margin-bottom: 4px; font-size: 13px; }
+    input[type="text"], input[type="password"], input[type="number"], textarea, select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    input[type="text"]:focus, input[type="password"]:focus,
+    input[type="number"]:focus, textarea:focus {
+      outline: none;
+      border-color: #1677ff;
+      box-shadow: 0 0 0 2px rgba(22,119,255,.15);
+    }
+    textarea { height: 160px; font-family: monospace; font-size: 12px; resize: vertical; }
+    .hint { font-size: 11px; color: #888; margin-top: 3px; }
+    .hint a { color: #1677ff; }
+    .row { display: flex; gap: 12px; }
+    .row .field { flex: 1; }
+    .required { color: #ff4d4f; }
+    .account-list { display: grid; gap: 8px; }
+    .account-row {
+      display: grid;
+      grid-template-columns: 160px 1fr 34px;
+      gap: 8px;
+      align-items: center;
+    }
+    .small-btn {
+      width: auto;
+      padding: 6px 12px;
+      background: #f0f0f0;
+      color: #333;
+      border: 1px solid #ddd;
+    }
+    .remove-account {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      background: white;
+      color: #888;
+      border: 1px solid #ddd;
+    }
+    .remove-account:hover { background: #fff2f0; color: #cf1322; border-color: #ffccc7; }
+
+    .actions {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 1px solid #eee;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    button {
+      padding: 8px 24px;
+      background: #1677ff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    button:hover { background: #4096ff; }
+    #saved { color: #52c41a; font-size: 13px; display: none; }
+    #errMsg { color: #ff4d4f; font-size: 13px; display: none; }
+  </style>
+</head>
+<body>
+  <h2>🔥 抖音爆款库采集 — 高级设置</h2>
+  <div class="hint" style="margin:-10px 0 22px">
+    日常采集参数建议直接在扩展弹窗中调整；这里保留完整配置，适合维护飞书凭证和细项参数。
+  </div>
+
+  <!-- 飞书配置 -->
+  <div class="section">
+    <div class="section-title">飞书应用凭证</div>
+    <div class="field">
+      <label>App ID</label>
+      <input type="text" id="appId">
+    </div>
+    <div class="field">
+      <label>App Secret <span class="required">*</span></label>
+      <input type="password" id="appSecret" placeholder="必填">
+      <div class="hint">
+        <a href="https://open.feishu.cn/app" target="_blank">飞书开放平台</a> → 我的应用 → 凭证与基础信息 → App Secret
+      </div>
+    </div>
+    <div class="field">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+        <input type="checkbox" id="dashboardEnabled" style="width:14px;height:14px">
+        启用可选的本地管理台集成
+      </label>
+      <div class="hint">
+        关闭时不会访问本机服务。启用后会申请访问 127.0.0.1:8765，用于读取 App Secret、发送心跳和运行结果。
+      </div>
+    </div>
+  </div>
+
+  <!-- 爆款库表配置 -->
+  <div class="section">
+    <div class="section-title">爆款库多维表格</div>
+    <div class="row">
+      <div class="field">
+        <label>Base Token</label>
+        <input type="text" id="baseToken" placeholder="多维表格 URL 中的 token">
+      </div>
+      <div class="field">
+        <label>Table ID</label>
+        <input type="text" id="tableId" placeholder="tbl...">
+      </div>
+    </div>
+    <div class="field">
+      <label>采集时间（每天几点，0-23）</label>
+      <input type="number" id="scheduleHour" min="0" max="23" style="width:120px">
+    </div>
+  </div>
+
+  <!-- 模式一：关键词 -->
+  <div class="section">
+    <div class="section-title">模式一：关键词搜索</div>
+    <div class="mode-header">
+      <input type="checkbox" id="kwEnabled">
+      <label for="kwEnabled">启用关键词采集模式</label>
+    </div>
+    <div class="mode-body" id="kwBody">
+      <div class="field">
+        <label>搜索关键词（每行一个）</label>
+        <textarea id="kwKeywords"></textarea>
+        <div class="hint">会逐个搜索并采集指数最高的视频</div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>每个关键词保留条数</label>
+          <input type="number" id="kwLimit" min="1" max="20">
+        </div>
+        <div class="field">
+          <label>只采集 N 天内的视频</label>
+          <input type="number" id="kwMaxAge" min="1" max="365">
+        </div>
+        <div class="field">
+          <label>等待 API 超时（ms）</label>
+          <input type="number" id="kwWaitMs" min="5000" max="60000" step="1000">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>赛道标签（写入飞书"赛道"字段）</label>
+          <input type="text" id="kwTrack" placeholder="如：四六级">
+        </div>
+        <div class="field" style="flex:0 0 auto;padding-top:20px">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="kwOnlyNew" style="width:14px;height:14px">
+            仅采集新视频（跳过已入库）
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模式二：对标账号 -->
+  <div class="section">
+    <div class="section-title">模式二：对标账号</div>
+    <div class="mode-header">
+      <input type="checkbox" id="accEnabled">
+      <label for="accEnabled">启用对标账号采集模式</label>
+    </div>
+    <div class="mode-body" id="accBody">
+      <div class="field">
+        <label>对标账号列表</label>
+        <div class="account-list" id="accAccounts"></div>
+        <button type="button" class="small-btn" id="addAccountBtn">添加账号</button>
+        <div class="hint">
+          第一列填写账号名，第二列可粘贴抖音主页链接或 user/ 后面的 sec_uid，保存时会自动清洗重复项。
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>每账号采集作品数</label>
+          <input type="number" id="accVideos" min="1" max="50">
+        </div>
+        <div class="field">
+          <label>赛道标签</label>
+          <input type="text" id="accTrack" placeholder="如：四六级">
+        </div>
+        <div class="field" style="flex:0 0 auto;padding-top:20px">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="accOnlyNew" style="width:14px;height:14px">
+            仅采集新视频（跳过已入库）
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模式三：抖音主站搜索 -->
+  <div class="section">
+    <div class="section-title">模式三：抖音主站关键词搜索</div>
+    <div class="mode-header">
+      <input type="checkbox" id="srchEnabled">
+      <label for="srchEnabled">启用主站搜索模式</label>
+    </div>
+    <div class="mode-body" id="srchBody">
+      <div class="hint" style="margin-bottom:10px;color:#595">
+        在 www.douyin.com 搜索关键词，采集用户实际看到的视频（比抖音指数更实时）
+      </div>
+      <div class="field">
+        <label>搜索关键词（每行一个）</label>
+        <textarea id="srchKeywords"></textarea>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>每个关键词采集条数</label>
+          <input type="number" id="srchVideos" min="1" max="30">
+        </div>
+        <div class="field">
+          <label>排序方式</label>
+          <select id="srchSortBy">
+            <option value="hottest">热门</option>
+            <option value="latest">最新发布</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>赛道标签</label>
+          <input type="text" id="srchTrack" placeholder="如：四六级">
+        </div>
+      </div>
+      <div class="field">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="srchOnlyNew" style="width:14px;height:14px">
+          仅采集新视频（跳过已入库，推荐开启）
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button id="saveBtn">保存设置</button>
+    <span id="saved">✓ 已保存，定时任务已更新</span>
+    <span id="errMsg"></span>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="dashboard.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
